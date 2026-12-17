@@ -1,0 +1,168 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+header h1 {
+    color: #2563eb;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 9px;
+}
+
+.card {
+    background: #ffffff;
+    padding: 23px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.card h2 {
+    color: #1e40af;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 17px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #2563eb;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.start-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.start-btn:hover {
+    background: #1d4ed8;
+}
+
+.secondary-btn {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.secondary-btn:hover {
+    background: #dbeafe;
+}
+
+.stop-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.stop-btn:hover {
+    background: #fecaca;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span {
+    color: #64748b;
+}
+
+.info-row strong {
+    color: #1e293b;
+    text-align: right;
+}
+
+#map {
+    height: 350px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 10px auto;
+        padding: 12px;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    #map {
+        height: 300px;
+    }
+}
