@@ -1,3 +1,7 @@
+// ===================================
+// TRAVEL ALARM APPLICATION
+// ===================================
+
 let map;
 let userMarker;
 let destinationMarker;
@@ -11,136 +15,92 @@ let alarmDistance = 5;
 let alarmTriggered = false;
 
 let lastRouteUpdate = 0;
-let lastGoodLocation = null;
-let lastGoodTime = 0;
-
 let audioContext = null;
-let routeRequestRunning = false;
-let journeyActive = false;
 
-// GPS settings
-const MAX_GPS_ACCURACY = 150;
-const MAX_REASONABLE_SPEED = 180; // km/h
+// ===================================
+// INITIALIZE MAP
+// ===================================
 
-// Initialize map
 map = L.map("map").setView([14.6819, 77.6006], 8);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors"
 }).addTo(map);
 
+// ===================================
+// UPDATE USER LOCATION
+// ===================================
 
-// Calculate distance between two GPS coordinates
-function calculateDistance(point1, point2) {
-    return map.distance(point1, point2) / 1000;
-}
-
-
-// Validate GPS readings
-function isValidLocation(position) {
-
-    const accuracy = position.coords.accuracy;
-
-    const newLocation = [
-        position.coords.latitude,
-        position.coords.longitude
-    ];
-
-    const currentTime = Date.now();
-
-    console.log("GPS accuracy:", accuracy, "metres");
-
-    if (accuracy > MAX_GPS_ACCURACY) {
-        console.log("Waiting for better GPS accuracy");
-        return false;
-    }
-
-    if (lastGoodLocation) {
-
-        const distance = calculateDistance(
-            lastGoodLocation,
-            newLocation
-        );
-
-        const timeDifference =
-            (currentTime - lastGoodTime) / 1000;
-
-        if (timeDifference > 0) {
-
-            const speed =
-                (distance / timeDifference) * 3600;
-
-            if (speed > MAX_REASONABLE_SPEED) {
-
-                console.log("Unrealistic GPS movement rejected");
-                return false;
-            }
-        }
-    }
-
-    lastGoodLocation = newLocation;
-    lastGoodTime = currentTime;
-
-    return true;
-}
-
-
-// Update user marker
 function updateUserLocation(coords) {
 
     if (userMarker) {
-
         userMarker.setLatLng(coords);
-
     } else {
-
         userMarker = L.marker(coords)
             .addTo(map)
             .bindPopup("Your Current Location");
-
-        map.setView(coords, 15);
     }
+
+    map.setView(coords, 15);
 }
 
+// ===================================
+// GPS SUCCESS HANDLER
+// ===================================
 
-// Display location
-function displayLocation(position) {
-
-    if (!isValidLocation(position)) {
-        return false;
-    }
+function handleLocation(position) {
 
     userCoords = [
         position.coords.latitude,
         position.coords.longitude
     ];
 
+    // GPS accuracy information
+
+    console.log("Latitude:", position.coords.latitude);
+
+    console.log("Longitude:", position.coords.longitude);
+
+    console.log(
+        "GPS Accuracy:",
+        position.coords.accuracy + " meters"
+    );
+
     document.getElementById("currentLocation").value =
-        "GPS Accuracy: " +
-        Math.round(position.coords.accuracy) +
-        " metres";
+        `GPS Accuracy: ${Math.round(position.coords.accuracy)} meters`;
 
     updateUserLocation(userCoords);
 
-    return true;
+    document.getElementById("status").textContent =
+        "GPS location detected";
+
 }
 
+// ===================================
+// GPS ERROR HANDLER
+// ===================================
 
-// GPS error handling
 function handleLocationError(error) {
 
-    console.error("GPS Error:", error);
+    console.error("GPS Error:", error.message);
 
     document.getElementById("status").textContent =
-        "GPS location error: " + error.message;
+        "GPS location error";
+
+    alert(
+        "Unable to detect your location.\n" +
+        "Please check GPS and browser permissions."
+    );
 }
 
+// ===================================
+// DETECT CURRENT LOCATION
+// ===================================
 
-// Detect location button
 document.getElementById("locationBtn").addEventListener("click", () => {
 
     if (!navigator.geolocation) {
-        alert("GPS is not supported by your browser.");
+        alert("Your browser does not support GPS.");
         return;
     }
 
@@ -149,19 +109,7 @@ document.getElementById("locationBtn").addEventListener("click", () => {
 
     navigator.geolocation.getCurrentPosition(
 
-        (position) => {
-
-            if (displayLocation(position)) {
-
-                document.getElementById("status").textContent =
-                    "Location detected successfully";
-
-            } else {
-
-                document.getElementById("status").textContent =
-                    "GPS accuracy is low. Try again.";
-            }
-        },
+        handleLocation,
 
         handleLocationError,
 
@@ -170,11 +118,15 @@ document.getElementById("locationBtn").addEventListener("click", () => {
             timeout: 30000,
             maximumAge: 0
         }
+
     );
+
 });
 
+// ===================================
+// SEARCH DESTINATION
+// ===================================
 
-// Search destination
 async function searchDestination(place) {
 
     try {
@@ -185,13 +137,13 @@ async function searchDestination(place) {
         const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error("Destination search failed");
+            throw new Error("Search service unavailable");
         }
 
         const data = await response.json();
 
-        if (!data.length) {
-            alert("Destination not found.");
+        if (data.length === 0) {
+            alert("Destination not found!");
             return false;
         }
 
@@ -212,6 +164,7 @@ async function searchDestination(place) {
             destinationMarker = L.marker(destinationCoords)
                 .addTo(map)
                 .bindPopup("Your Destination");
+
         }
 
         map.fitBounds(
@@ -231,15 +184,13 @@ async function searchDestination(place) {
     }
 }
 
+// ===================================
+// CALCULATE ROAD DISTANCE
+// ===================================
 
-// Calculate road distance
 async function calculateRoadDistance() {
 
     if (!userCoords || !destinationCoords) return;
-
-    if (routeRequestRunning) return;
-
-    routeRequestRunning = true;
 
     const start =
         `${userCoords[1]},${userCoords[0]}`;
@@ -255,12 +206,12 @@ async function calculateRoadDistance() {
         const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error("Route service unavailable");
+            throw new Error("Routing service unavailable");
         }
 
         const data = await response.json();
 
-        if (!data.routes || !data.routes.length) {
+        if (!data.routes || data.routes.length === 0) {
             throw new Error("No route found");
         }
 
@@ -289,19 +240,18 @@ async function calculateRoadDistance() {
 
     } catch (error) {
 
-        console.error("Route error:", error);
+        console.error(error);
 
         document.getElementById("status").textContent =
-            "Route calculation temporarily unavailable";
+            "Unable to calculate route";
 
-    } finally {
-
-        routeRequestRunning = false;
     }
 }
 
+// ===================================
+// ALARM SOUND
+// ===================================
 
-// Play alarm
 function playAlarm() {
 
     try {
@@ -312,6 +262,7 @@ function playAlarm() {
                 window.AudioContext ||
                 window.webkitAudioContext
             )();
+
         }
 
         if (audioContext.state === "suspended") {
@@ -319,12 +270,15 @@ function playAlarm() {
         }
 
         const oscillator = audioContext.createOscillator();
+
         const gain = audioContext.createGain();
 
         oscillator.connect(gain);
+
         gain.connect(audioContext.destination);
 
         oscillator.frequency.value = 880;
+
         oscillator.type = "sine";
 
         gain.gain.setValueAtTime(
@@ -341,14 +295,21 @@ function playAlarm() {
     } catch (error) {
 
         console.error("Audio error:", error);
+
     }
+
 }
 
+// ===================================
+// CHECK DISTANCE ALARM
+// ===================================
 
-// Check alarm distance
 function checkAlarm(distanceKm) {
 
-    if (distanceKm <= alarmDistance && !alarmTriggered) {
+    if (
+        distanceKm <= alarmDistance &&
+        !alarmTriggered
+    ) {
 
         alarmTriggered = true;
 
@@ -358,7 +319,8 @@ function checkAlarm(distanceKm) {
         playAlarm();
 
         alert(
-            "TRAVEL ALARM!\nYou are approximately " +
+            "TRAVEL ALARM!\n" +
+            "You are approximately " +
             distanceKm.toFixed(2) +
             " KM from your destination."
         );
@@ -369,54 +331,69 @@ function checkAlarm(distanceKm) {
 
         document.getElementById("status").textContent =
             "Journey tracking active";
+
     }
+
 }
 
+// ===================================
+// START TRACKING
+// ===================================
 
-// Start tracking
 function startTracking() {
 
     if (watchId !== null) {
         navigator.geolocation.clearWatch(watchId);
     }
 
-    journeyActive = true;
-
     document.getElementById("status").textContent =
         "Journey tracking active";
 
     watchId = navigator.geolocation.watchPosition(
 
-        async (position) => {
+        (position) => {
 
-            if (!journeyActive) return;
+            userCoords = [
+                position.coords.latitude,
+                position.coords.longitude
+            ];
 
-            if (!displayLocation(position)) {
-                return;
-            }
+            console.log(
+                "Updated GPS Accuracy:",
+                position.coords.accuracy,
+                "meters"
+            );
+
+            updateUserLocation(userCoords);
 
             const now = Date.now();
 
-            if (now - lastRouteUpdate >= 20000) {
+            if (now - lastRouteUpdate >= 15000) {
 
                 lastRouteUpdate = now;
 
-                await calculateRoadDistance();
+                calculateRoadDistance();
+
             }
+
         },
 
         handleLocationError,
 
         {
             enableHighAccuracy: true,
-            maximumAge: 3000,
+            maximumAge: 5000,
             timeout: 30000
         }
+
     );
+
 }
 
+// ===================================
+// START ALARM
+// ===================================
 
-// Start journey button
 document.getElementById("startBtn").addEventListener("click", async () => {
 
     const destination =
@@ -432,16 +409,11 @@ document.getElementById("startBtn").addEventListener("click", async () => {
         return;
     }
 
-    stopTracking();
-
-    alarmDistance =
-        Number(document.getElementById("alarmDistance").value);
+    alarmDistance = Number(
+        document.getElementById("alarmDistance").value
+    );
 
     alarmTriggered = false;
-
-    lastGoodLocation = null;
-    lastGoodTime = 0;
-    lastRouteUpdate = 0;
 
     const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
@@ -455,32 +427,23 @@ document.getElementById("startBtn").addEventListener("click", async () => {
     }
 
     document.getElementById("status").textContent =
-        "Finding your location...";
+        "Finding destination...";
 
     navigator.geolocation.getCurrentPosition(
 
         async (position) => {
 
-            if (!displayLocation(position)) {
+            handleLocation(position);
 
-                document.getElementById("status").textContent =
-                    "GPS accuracy is low. Please try again.";
-
-                return;
-            }
-
-            document.getElementById("status").textContent =
-                "Searching destination...";
-
-            const found = await searchDestination(destination);
+            const found =
+                await searchDestination(destination);
 
             if (!found) return;
 
             await calculateRoadDistance();
 
-            if (!alarmTriggered) {
-                startTracking();
-            }
+            startTracking();
+
         },
 
         handleLocationError,
@@ -490,29 +453,32 @@ document.getElementById("startBtn").addEventListener("click", async () => {
             timeout: 30000,
             maximumAge: 0
         }
+
     );
+
 });
 
+// ===================================
+// STOP TRACKING
+// ===================================
 
-// Stop tracking
 function stopTracking() {
-
-    journeyActive = false;
 
     if (watchId !== null) {
 
         navigator.geolocation.clearWatch(watchId);
 
         watchId = null;
+
     }
+
 }
 
-
-// Stop journey button
 document.getElementById("stopBtn").addEventListener("click", () => {
 
     stopTracking();
 
     document.getElementById("status").textContent =
         "Journey stopped";
+
 });
