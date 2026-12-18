@@ -12,89 +12,106 @@
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <header>
-            <h1>Travel Alarm</h1>
-            <p>Your journey, your destination, on time.</p>
-        </header>
+    <header>
+        <h1>Travel Alarm</h1>
+        <p>Your journey, your destination, on time.</p>
+    </header>
 
-        <div class="card">
+    <div class="card">
 
-            <h2>Plan Your Journey</h2>
+        <h2>Plan Your Journey</h2>
 
-            <label for="currentLocation">Current Location</label>
-            <input
-                type="text"
-                id="currentLocation"
-                placeholder="Waiting for GPS location..."
-                readonly
-            >
+        <label for="currentLocation">Current Location</label>
+        <input
+            type="text"
+            id="currentLocation"
+            placeholder="Waiting for GPS location..."
+            readonly
+        >
 
-            <button id="locationBtn" class="secondary-btn">
-                Detect My Location
-            </button>
+        <button id="locationBtn" class="secondary-btn">
+            Detect My Location
+        </button>
 
-            <label for="destination">Destination</label>
-            <input
-                type="text"
-                id="destination"
-                placeholder="Enter your destination"
-            >
+        <label for="destination">Destination</label>
+        <input
+            type="text"
+            id="destination"
+            placeholder="Enter destination name"
+        >
 
-            <label for="alarmDistance">Alert Distance</label>
-            <select id="alarmDistance">
-                <option value="1">1 KM</option>
-                <option value="3">3 KM</option>
-                <option value="5" selected>5 KM</option>
-                <option value="10">10 KM</option>
-                <option value="15">15 KM</option>
-            </select>
+        <button id="searchDestinationBtn" class="secondary-btn">
+            Search Destination
+        </button>
 
-            <button id="startBtn" class="start-btn">
-                Start Journey
-            </button>
+        <button id="selectDestinationBtn" class="secondary-btn">
+            Select Destination on Map
+        </button>
 
-            <button id="stopBtn" class="stop-btn">
-                Stop Journey
-            </button>
+        <p id="selectionStatus"></p>
 
-        </div>
+        <label for="alarmDistance">Alert Distance</label>
+        <select id="alarmDistance">
+            <option value="1">1 KM</option>
+            <option value="3">3 KM</option>
+            <option value="5" selected>5 KM</option>
+            <option value="10">10 KM</option>
+            <option value="15">15 KM</option>
+        </select>
 
-        <div class="card">
+        <button id="startBtn" class="start-btn">
+            Start Journey
+        </button>
 
-            <h2>Journey Information</h2>
-
-            <div class="info-row">
-                <span>Destination</span>
-                <strong id="destinationName">Not selected</strong>
-            </div>
-
-            <div class="info-row">
-                <span>Remaining Distance</span>
-                <strong id="remainingDistance">-- KM</strong>
-            </div>
-
-            <div class="info-row">
-                <span>Status</span>
-                <strong id="status">Waiting to start</strong>
-            </div>
-
-        </div>
-
-        <div class="card map-card">
-            <h2>Live Location</h2>
-            <div id="map"></div>
-        </div>
-
-        <footer>
-            <p>Travel Alarm · Smart Journey Assistance</p>
-        </footer>
+        <button id="stopBtn" class="stop-btn">
+            Stop Journey
+        </button>
 
     </div>
 
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="script.js"></script>
+    <div class="card">
+
+        <h2>Journey Information</h2>
+
+        <div class="info-row">
+            <span>Destination</span>
+            <strong id="destinationName">Not selected</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Remaining Distance</span>
+            <strong id="remainingDistance">-- KM</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Status</span>
+            <strong id="status">Waiting to start</strong>
+        </div>
+
+    </div>
+
+    <div class="card map-card">
+
+        <h2>Live Location & Destination</h2>
+
+        <p id="mapInstructions">
+            Use "Select Destination on Map" and tap your destination.
+        </p>
+
+        <div id="map"></div>
+
+    </div>
+
+    <footer>
+        <p>Travel Alarm · Smart Journey Assistance</p>
+    </footer>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="script.js"></script>
 
 </body>
 </html>
